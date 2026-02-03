@@ -1,0 +1,89 @@
+version: "3.8"
+
+services:
+  # API Server
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: whitehat-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3002:3002"  # Only bind to localhost
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
+      - DATABASE_URL=postgresql://whitehat:${DB_PASSWORD}@postgres:5432/whitehat
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=${JWT_SECRET}
+      - CORS_ORIGINS=https://whitehat.aisim.app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - whitehat-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Dashboard (Next.js)
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    container_name: whitehat-dashboard
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3003:3003"  # Only bind to localhost
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=https://whitehat.aisim.app/api
+    depends_on:
+      - api
+    networks:
+      - whitehat-network
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: whitehat-db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=whitehat
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=whitehat
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    # SECURITY: No public port binding - internal only
+    networks:
+      - whitehat-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U whitehat -d whitehat"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis for job queue
+  redis:
+    image: redis:7-alpine
+    container_name: whitehat-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    # SECURITY: No public port binding - internal only
+    networks:
+      - whitehat-network
+    command: redis-server --appendonly yes
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  whitehat-network:
+    driver: bridge

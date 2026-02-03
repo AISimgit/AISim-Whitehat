@@ -1,0 +1,41 @@
+{
+  "name": "aisim-whitehat",
+  "version": "1.0.0",
+  "description": "AISim WhiteHat — AI agent security. Five agents. One scan. Prevent the next Moltbook.",
+  "type": "module",
+  "main": "dist/scan.js",
+  "bin": {
+    "whitehat": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "scan": "node dist/cli.js scan",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "security",
+    "ai",
+    "agent",
+    "scan",
+    "whitehat",
+    "aisim",
+    "vulnerability",
+    "secrets",
+    "moltbook"
+  ],
+  "author": "AISim",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AISim/AISim-WhiteHat.git",
+    "directory": "cli"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.3.3"
+  }
+}

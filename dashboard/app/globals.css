@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 255, 255, 255;
+  --background-start-rgb: 10, 10, 10;
+  --background-end-rgb: 20, 20, 20;
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(var(--background-end-rgb))
+    )
+    rgb(var(--background-start-rgb));
+  min-height: 100vh;
+}
+
+.gradient-border {
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  padding: 1px;
+  border-radius: 0.5rem;
+}
+
+.gradient-border-inner {
+  background: rgb(20, 20, 20);
+  border-radius: calc(0.5rem - 1px);
+  padding: 1rem;
+}
+
+.severity-critical {
+  @apply bg-red-500/20 text-red-400 border-red-500/50;
+}
+
+.severity-high {
+  @apply bg-orange-500/20 text-orange-400 border-orange-500/50;
+}
+
+.severity-medium {
+  @apply bg-yellow-500/20 text-yellow-400 border-yellow-500/50;
+}
+
+.severity-low {
+  @apply bg-blue-500/20 text-blue-400 border-blue-500/50;
+}
